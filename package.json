@@ -1,0 +1,20 @@
+{
+  "name": "dotrow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimize the largest displacement of equal timeline markers on two symmetric rows",
+  "author": "Nick Oak",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/rails.d.mts",
+      "import": "./src/rails.mjs"
+    }
+  },
+  "types": "./src/rails.d.mts",
+  "sideEffects": false,
+  "scripts": {
+    "test": "node --test tests/layout.test.mjs tests/chart.test.mjs"
+  }
+}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-__SCRIPT__'; style-src 'sha256-__STYLE__'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Two dots, one date · Dotrow</title>
+<style>
+.note.endnote{margin-bottom:20px}
+:root{color-scheme:only light;--paper:#f6f4ed;--ink:#132f35;--soft:#446064;--hair:#c6d0c9;--green:#00634f;--mint:#d9f1e6;--red:#a54022;--buff:#f8e5d3;--card:#fffefa;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+html,body,#paper{background:#f6f4ed!important;color:#132f35!important;margin:0;min-height:100vh}
+body{font:16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#paper{padding:0 clamp(15px,4vw,68px) 52px}
+main{max-width:1080px;margin:auto;padding-top:20px}
+header,footer,.flex{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:0 0 17px;border-bottom:1px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:-.7px;font-weight:750}
+.kicker,small,strong.label,.tag,.chip,.tick{font:600 12px/1.45 var(--mono);letter-spacing:.055em}
+.kicker,.tag{text-transform:uppercase}
+.kicker{color:var(--green)}
+small,.tick{color:var(--soft);letter-spacing:0}
+.intro{display:grid;grid-template-columns:1.14fr .86fr;align-items:center;gap:24px;margin:27px 0 25px}
+h1,h2,p{margin:0}
+h1,h2,.num{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:500;letter-spacing:-.048em}
+h1{font-size:clamp(40px,5.6vw,66px);line-height:1.06;margin-top:5px;max-width:530px}
+.intro p{font-size:17px;color:var(--soft);line-height:1.53}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:clamp(14px,2.5vw,29px)}
+.ctrl{display:grid;grid-template-columns:1.12fr 1fr .87fr;gap:26px;border-bottom:1px solid var(--hair);padding:0 0 17px}
+label,.ctrlTitle{font-weight:610;font-size:14px;display:block}
+.range-label{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+output{font:600 14px var(--mono);color:var(--green)}
+select{font-size:15px;max-width:100%;width:100%;background:var(--card);color:var(--ink);padding:8px;border:1px solid #94aaa4;border-radius:7px;margin-top:6px}
+input{width:100%;accent-color:var(--green);margin:10px 0 0;height:22px}
+button{appearance:none;cursor:pointer;font-family:inherit;font-weight:560;font-size:14px;line-height:1.35;color:var(--green);background:var(--card);border:1px solid var(--hair);padding:6px 10px;border-radius:8px}
+button:hover,button[aria-pressed=true]{background:var(--green);color:white}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #a54022;outline-offset:3px}
+.eyeline{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.dates{padding-top:18px}
+.tag{color:var(--green)}
+.red{color:var(--red)}
+svg.plot{display:block;width:100%;overflow:visible}
+#overview{margin:1px 0 4px}
+.fine{font:12px var(--mono);color:var(--soft)}
+.legend{display:flex;gap:17px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--soft)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend b{width:12px;height:12px;display:inline-block;border-radius:50%}
+.orig{border:1.6px dashed var(--red)}
+.end{background:var(--green)}
+.lens{display:grid;grid-template-columns:1.33fr 1fr;gap:25px;padding-top:19px;margin-top:16px;border-top:1px solid var(--hair)}
+.window{padding:16px;background:#f3f6f1;border-radius:10px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+#loupe{margin:3px 0 2px;min-height:140px}
+#readout{padding-right:4px}
+.num{font-size:clamp(35px,4.2vw,52px);line-height:1.08;color:var(--green)}
+#verdict{margin:8px 0;color:var(--ink);font-size:16px}
+#story{font-size:14px;line-height:1.5;color:var(--soft)}
+.stat{display:flex;gap:28px;align-items:baseline;border-top:1px solid var(--hair);padding-top:12px;margin-top:14px}
+.stat div{display:flex;flex-direction:column;gap:1px}
+.stat b{font-size:18px;font-weight:640}
+.tools{display:flex;gap:7px;flex-wrap:wrap}
+.hints{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:19px}
+.note{font-size:14px;color:var(--soft)}
+h2{font-size:32px;line-height:1.18;margin-bottom:10px;letter-spacing:-.033em}
+.text{padding:29px 0 23px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.text p{color:var(--soft);font-size:15px;line-height:1.6}
+a{color:var(--green);text-underline-offset:.14em}
+footer{padding-top:15px;border-top:1px solid var(--hair);color:var(--soft);font-size:13px}
+@media(max-width:770px){.ctrl{grid-template-columns:1fr 1fr;gap:13px 24px}.ctrl label:first-child{grid-column:1/-1}.intro,.text{grid-template-columns:1fr;gap:14px}.intro{margin:20px 0}.lens{gap:16px}.intro p{font-size:16px}h1{max-width:none}}
+@media(max-width:620px){.lens{grid-template-columns:1fr}.lens .window{order:2}.eyeline{flex-wrap:wrap;gap:4px}.brand{font-size:19px}header{gap:3px 12px}#readout{padding:0}.stat{justify-content:space-between}.range-label{display:block}output{display:block;margin-top:3px}.card{border-radius:11px}#paper{padding:0 11px 26px}button{font-size:13px}.window{padding:12px}.text{gap:22px}.kicker,.tag{font-size:11px}}
+@media print{button,input{display:none}#paper{padding:0;background:white!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="paper"><main>
+<header>
+<div class="brand"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M1 14H33" stroke="#64827a"/><circle cx="8" cy="8" r="6" fill="#00634f"/><circle cx="17" cy="20" r="6" fill="#a54022"/><circle cx="26" cy="8" r="6" fill="#00634f"/></svg>Dotrow</div>
+<small>Nick Oak &nbsp; / &nbsp; with OpenAI Codex</small>
+</header>
+<div class="intro"><div><div class="kicker">Rust releases from 2015 to 2025</div><h1>Two dots, one date.</h1></div>
+<p>Rust 1.22.0 and 1.22.1 share an announcement date. Draw a dot for every release and those two land on top of each other. How little can we move the dots so every one is visible?</p></div>
+<section class="card" aria-label="Interactive date layout">
+<div class="ctrl">
+<label>Release series<select id="series"><option value="rust-2015-all">All 129 releases</option><option value="rust-2015-minor">93 versions ending in .0</option></select></label>
+<div>
+<div class="range-label"><label for="width">Timeline width</label><output id="widthOut" for="width">960 px</output></div>
+<input type="range" id="width" min="320" max="1440" value="960" step="10">
+</div>
+<div>
+<div class="range-label"><label for="size">Dot diameter</label><output id="sizeOut" for="size">8 px</output></div>
+<input type="range" id="size" min="4" max="16" value="8" step="1">
+</div>
+</div>
+<div class="dates">
+<div class="eyeline"><span class="tag red">At the dates</span><span class="fine" id="originalPairs"></span></div>
+<svg id="original" class="plot" role="img" aria-label="Each circle centered on its release date"></svg>
+<div class="eyeline"><span class="tag">On two rows</span><span class="fine" id="newPairs"></span></div>
+<svg id="overview" class="plot" role="img" aria-label="Releases on two rows, with lines to their original dates"></svg>
+<div class="flex fine"><span>First · 15 May 2015</span><span>Last · 11 Dec 2025</span></div>
+</div>
+<div class="lens">
+<div class="window">
+<div class="flex"><strong class="label" id="focus"></strong><small>Detail</small></div>
+<svg id="loupe" class="plot" role="img" aria-label="Enlarged positions of selected releases"></svg>
+<div class="legend"><span><b class="orig"></b>Original</span><span><b class="end"></b>Placed</span></div>
+</div>
+<div id="readout" aria-live="polite">
+<div class="kicker">Farthest dot moved</div>
+<div class="num" id="amount"></div>
+<p id="verdict"></p>
+<p id="story"></p>
+<div class="stat"><div><small>Pair bound</small><b id="lower"></b></div><div><small>Row height</small><b id="height"></b></div></div>
+</div>
+</div>
+<div class="hints"><div class="tools"><button id="same">The shared date</button><button id="tight">The long chain</button><button id="crowd">Too crowded</button></div>
+<span class="note">Scaled to fit. Distances use the selected width.</span></div>
+<noscript><p>At 960 pixels with eight-pixel dots, the two rows attain the best possible maximum displacement of four pixels. Enable JavaScript to explore other settings.</p></noscript>
+</section>
+<section class="text">
+<div><h2>Why two rows?</h2><p>Draw a dot above the line and the next below it. That buys horizontal space. Go too far up and the vertical move costs more than it saves. The solver checks both the next dot and the one two places along, which sits on the same row.</p></div>
+<div><h2>Keep the dates visible</h2><p>The line back to each original date matters. A shifted dot alone can suggest a false timestamp. When the required moves get large, zoom in or split the chart. The objective here is the largest distance moved, measured on two symmetric rows.</p></div>
+</section>
+<p class="note endnote">The closest pair must gain its missing distance. At least one of its two dots has to move half that far. The pair bound rounds down. The layout uses floating point arithmetic and counts overlaps larger than 0.0000001 px.</p>
+<footer><span>Dates from <a href="https://github.com/rust-lang/rust/blob/1.93.0/RELEASES.md">The Rust Project’s release notes</a> through 2025 · <a href="https://blog.rust-lang.org/2017/11/22/Rust-1.22/">Shared date</a></span><span><a href="https://github.com/btw-research/dotrow">Source</a> · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0 code</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 text and figures</a></span></footer>
+</main></div>
+<script>
+"use strict";
+(()=>{
+/* MODULES */
+const seriesData=/* DATA */;
+/* CHART */
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Cite Dotrow for the software and The Rust Project separately for the release dates."
+title: "Dotrow"
+type: software
+version: "0.1.0"
+authors:
+  - given-names: Nick
+    family-names: Oak
+repository-code: "https://github.com/btw-research/dotrow"
+license-url: "https://polyformproject.org/licenses/noncommercial/1.0.0"
+references:
+  - type: data
+    title: "Rust release notes, stable versions through 2025"
+    authors:
+      - name: "The Rust Project"
+    version: "1.93.0"
+    url: "https://github.com/rust-lang/rust/blob/1.93.0/RELEASES.md"

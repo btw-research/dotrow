@@ -1,0 +1,73 @@
+Dotrow credits and terms
+
+Nick Oak is the author of Dotrow.
+https://github.com/btw-research/dotrow
+
+Nick Oak directed the engineering review. OpenAI Codex agents investigated
+the geometry, developed algorithms, wrote code and Lean proofs, ran
+experiments and helped write the documentation. This is research software.
+No claim of publication priority or peer review is made.
+
+Software
+
+Nick Oak's original software is source-available under the PolyForm
+Noncommercial License 1.0.0. See LICENSE for the complete terms.
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+This covers the JavaScript, Python, TypeScript declarations, Lean sources,
+tests, configuration, example code, and code embedded in the offline demo
+and documentation. Pass on the license or its URL and any required notices
+when distributing software.
+
+Use by an educational institution such as a university is permitted
+regardless of funding source or obligations resulting from the funding.
+This includes modifying and redistributing the software for permitted
+purposes under the license. The same terms apply to copied code snippets.
+Commercial use by a vendor outside the listed permissions requires a
+separate license.
+
+For commercial software licensing outside these permissions, make a
+public, non-confidential request to connect through Dotrow issues.
+https://github.com/btw-research/dotrow/issues
+
+Text and figures
+
+Nick Oak's original prose and figures, including the exposition and figures
+in the demo, are licensed under Creative Commons Attribution 4.0
+International. Credit Nick Oak and Dotrow, link to the source and license,
+indicate changes and retain relevant third-party attribution.
+https://creativecommons.org/licenses/by/4.0/
+
+Release data
+
+The Rust Project, release notes at tag 1.93.0 and the announcement of
+Rust 1.22. The file examples/releases.json and the standalone HTML contain
+version numbers and dates, sorted by date with day offsets computed from
+15 May 2015. The second series selects versions ending in .0. No release
+note prose, Rust code or logos are included.
+https://github.com/rust-lang/rust/blob/1.93.0/RELEASES.md
+https://blog.rust-lang.org/2017/11/22/Rust-1.22/
+https://github.com/rust-lang/rust/blob/1.93.0/COPYRIGHT
+
+Related work
+
+A. Acharyya, R. K. Jallu, V. Keikha, M. Löffler and M. Saumell,
+Minimum Color Spanning Circle of Imprecise Points, Lemma 2 and Figure 3.
+https://arxiv.org/abs/2208.13865
+
+M. J. Godfrey and M. A. Moore, Understanding the ideal glass transition.
+Lessons from an equilibrium study of hard disks in a channel, Section II.
+Related separation constraints arise for hard disks between walls.
+https://arxiv.org/abs/1411.4893
+
+Q. F. Stout, Weighted L-infinity isotonic regression, Sections 2–3.
+When the adjacent gap is at least half a diameter, subtracting the index
+times the gap reduces the fixed-height problem to minimax isotonic regression.
+
+Dependencies
+
+Node.js, Python, Lean, Lake, mathlib and its dependencies are obtained
+separately and remain under their own terms. See formal/lake-manifest.json
+for pinned sources. Third-party rights and licenses previously granted for
+earlier copies remain in force. No endorsement by the named projects is
+implied.
