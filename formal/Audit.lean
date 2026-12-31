@@ -16,3 +16,8 @@ import Rails
 #print axioms DotRow.Rails.skip_support
 #print axioms DotRow.Rails.active_support
 #print axioms DotRow.Rails.optimum_at_gap
+#print axioms DotRow.Rails.half_even
+#print axioms DotRow.Rails.half_odd
+#print axioms DotRow.Rails.half_fit
+#print axioms DotRow.Rails.triple_bound
+#print axioms DotRow.Rails.free_pair

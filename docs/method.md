@@ -93,6 +93,27 @@ At a positive interior minimum the one-sided derivatives force both tests. At ze
 
 For integer input the intersections have denominator at most $n$ and stationary points at most $n^2$. The first minimizing gap therefore has denominator at most $n^2$. Two distinct fractions with that bound differ by at least $1/n^4$. [The integer solver](../src/two_rows.py) narrows a bracket below that width, recovers the closest such fraction to its midpoint and checks the slope conditions. The JavaScript solver stops at a numerical tolerance or a limit of 72 iterations.
 
+## How wide must the timeline be?
+
+Give each dot half its diameter $c$ as a movement budget. Write $x_i$ for the sorted anchors. A layout exists on two symmetric rows **if and only if** every consecutive block from $i$ through $j>i$ satisfies
+
+$$
+x_j-x_i \ge (j-i-1)c/2.
+$$
+
+**Necessity.** At height $h$ the movement limit leaves at most $z/2$ of horizontal motion in either direction, where $z=\sqrt{c^2-4h^2}$. The final span of a block can therefore exceed its original span by at most $z$. Put $r=j-i$.
+
+- With $r=2k+1$, take $k$ two-place gaps and one single gap. The centers span at least $kc+z$. Subtract $z$ to get $kc$.
+- With $r=2k$ the centers span at least $\max(kc,2kz)$. For $z\le c/2$ use $kc-z\ge(2k-1)c/2$. Otherwise use $(2k-1)z$.
+
+**Sufficiency.** One choice of height works for every feasible timeline at this budget. Use $z=c/2$, so $h^2=3c^2/16$. Start each center $c/4$ to the left and advance it if necessary to leave a step of $c/2$. The position at index $j$ is the maximum of $x_i-c/4+(j-i)c/2$ over $i\le j$. The block condition bounds that maximum by $x_j+c/4$. No point moves too far. Alternate the rows and two steps cover a diameter.
+
+This gives a linear scan at a fixed width. To find the exact width, normalize dates from 0 to 1. Divide each required span by its normalized time difference and take the maximum. A positive requirement on identical dates rules out every width. The [Python implementation](../src/width.py) checks all pairs in quadratic time and returns the limiting block. The [Lean statements](../formal/README.md) check the two necessary endpoint inequalities and the algebra behind sufficiency.
+
+**Two controls.** To keep every horizontal coordinate fixed, each triple must span at least $c$. That suffices by alternating at heights $\pm c/2$. To keep every center on the baseline instead, the steps are $c$ and the available shifts are $c/2$. This doubles every width requirement in the displayed condition. See [the exact results](../evidence/widths.csv).
+
+**Other budgets.** [`minimum_width`](../src/width.py) scales the dates to an integer width and uses the full optimal cost. Wider spans preserve feasible offsets because every horizontal separation in a sorted layout stays the same or increases. Binary search takes $O(\log(W+2))$ calls for a width cap $W$. The cap applies to the distance from the first date to the last. Allow margins around the result.
+
 ## The crowded timeline
 
 The [crowded preset](index.html) has 129 dates spanning 320 pixels and a diameter of 13. Some row contains 65 centers, so its span is at least 832. The largest horizontal shift is at least 256.
@@ -103,12 +124,37 @@ Smaller gaps would increase the height with no way to improve the 256-pixel boun
 
 ## Where two rows lose
 
-Take anchors $0,4,8$ and diameter 5. Then $D(z)=\max(0,2z-8)$. The objective decreases up to $z=5$ and gives a minimum movement of **1**. If heights can vary between dots, use offsets
+For three anchors $-a,0,a$ and diameter $c$, let $R$ be the largest distance a center moves. Allow any heights. If $R\le c$, the new middle center must be at least $c-R$ away from each **original** outer anchor. Otherwise even moving the corresponding outer center by $R$ cannot separate them. If the middle dot moves to $(x,y)$, averaging the two squared distances gives
 
 $$
-(-360,-81)/410,\qquad (0,369)/410,\qquad (360,-81)/410.
+(c-R)^2 \le x^2+y^2+a^2 \le R^2+a^2 .
 $$
 
-Every offset has length **0.9**. Neighboring centers are exactly 5 apart. The example establishes a strict improvement without assuming that 0.9 is the unrestricted minimum. The three-point geometry has a [precedent in Acharyya et al.](https://arxiv.org/abs/2208.13865).
+So $2cR\ge c^2-a^2$. This also holds when $R>c$. At diameter 5 the following offsets reach the lower bound. Each dot moves the same distance and consecutive centers touch. The [exact test](../tests/test_width.py) checks both drawings.
+
+| Spacing | Left offset | Middle offset | Right offset | Free minimum | Symmetric minimum |
+|---:|---:|---:|---:|---:|---:|
+| 3 | $(-120,-64)/85$ | $(0,136)/85$ | $(120,-64)/85$ | 1.6 | $\sqrt{13}/2$ |
+| 4 | $(-360,-81)/410$ | $(0,369)/410$ | $(360,-81)/410$ | 0.9 | 1 |
+
+The three-point geometry has a [precedent in Acharyya et al.](https://arxiv.org/abs/2208.13865). The [Lean check](../formal/README.md) assumes the two distance inequalities and verifies the lower bound.
+
+## A certificate for 93 free heights
+
+For [93 Rust releases](../examples/releases.json) over 640 pixels, with diameter 8, how much do we lose by insisting on two symmetric rows? The two-row minimum is $\sqrt{58540304/14922769}$, about 1.9806274 pixels. [A drawing with varying heights](../evidence/free640.csv) needs at most 1.970453 pixels. The [checker](../experiments/free.py) uses rational offsets in units of one billionth of a pixel. It verifies all 93 movements and all 4,278 pair distances. This establishes an upper bound.
+
+To rule out **every** drawing with budget 1.970450, take any two anchors separated horizontally by $d$. Let their offsets be $(u,p)$ and $(v,q)$. For any $t>0$ and real $A$, clearance $c$ and movement budget $R$ imply
+
+$$
+2(td-A)v\ \ge\ 2t(d+A)u+t(c^2-d^2)-(t+1)^2R^2-A^2.
+$$
+
+To see why, start with $tc^2\le t[(d+v-u)^2+(q-p)^2]$. Add the nonnegative squares $(tp+q)^2$ and $(tu+v-A)^2$ to the right. The remaining quadratic terms become $t(t+1)(u^2+p^2)+(t+1)(v^2+q^2)$, at most $(t+1)^2R^2$. This is [`free_pair`](../formal/Rails.lean).
+
+The trick is to choose useful inequalities from the drawing we already have. For each consecutive pair with **recorded** offsets $(a,h),(b,k)$ take $t=|k/h|$ and $A=ta+b$. These choices make both added squares zero for those offsets since their heights have opposite signs. The inequality still applies to any hypothetical drawing, even one with entirely different heights or order.
+
+Start with $u\ge-R$. For all 92 pairs here the coefficient of $u$ is nonnegative and that of $v$ is positive. Propagate a lower bound on $v$, keeping at least $-R$ each time. At the last marker the required offset exceeds $R$. That contradiction uses just the neighboring pairs. In the other direction, feasibility always requires checking **every** pair.
+
+The free minimum therefore lies in $(1.970450,1.970453]$. This short calculation verifies a particular instance. If the signs fail or no contradiction follows, it gives no verdict. See [how to replay it](../evidence/README.md).
 
 [Examples and replay](../README.md) · [Related work and terms](../NOTICE)

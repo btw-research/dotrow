@@ -40,6 +40,11 @@ export function rails(anchors, { diameter = 7, tolerance = 1e-7 } = {}) {
     throw new RangeError("Include any padding in a finite nonnegative diameter");
   if (!(Number.isFinite(tolerance) && tolerance > 0))
     throw new RangeError("Use a positive tolerance");
+  // Array.from silently treats a scalar or missing length as zero marks.
+  const iterable = typeof anchors !== "string" && typeof anchors?.[Symbol.iterator] === "function";
+  if (!iterable && !(anchors && typeof anchors === "object" &&
+      Number.isSafeInteger(anchors.length) && anchors.length >= 0))
+    throw new TypeError("Use an array-like object or iterable of numeric anchors");
   const input = Array.from(anchors);
   if (input.some((x) => !Number.isFinite(x) || Math.abs(x) > 1e100))
     throw new RangeError("Invalid anchor");

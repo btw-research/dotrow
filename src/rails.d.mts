@@ -1,5 +1,5 @@
 /** All distances are in one shared coordinate system, typically pixels. */
-export type Coordinates = ArrayLike<number>;
+export type Coordinates = ArrayLike<number> | Iterable<number>;
 export type Placement = {
   dx: Float64Array;
   dy: Float64Array;

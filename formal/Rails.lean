@@ -148,4 +148,48 @@ theorem optimum_at_gap {f : ℝ → ℝ} {c z m n : ℝ} (hD : 0 ≤ f z)
     (c^2 + (f z)^2 - z^2)/4 ≤ (c^2 + (f w)^2 - w^2)/4 :=
   optimal hD hw hwc hm left right (ls w) (rs w)
 
+/-- At a half-diameter budget the horizontal drift at gap z is at most
+z/2. For a block of 2k steps, bound its span by both path types. -/
+theorem half_even {k c z span : ℝ} (hk : 1 ≤ k)
+    (steps : 2*k*z ≤ span+z) (skips : k*c ≤ span+z) :
+    (2*k-1)*c/2 ≤ span := by
+  by_cases hz : z ≤ c/2
+  · linarith
+  · have hm : 0 ≤ (2*k-1)*(z-c/2) :=
+      mul_nonneg (by linarith) (by linarith)
+    linarith
+
+/-- For an odd number of steps the last single step cancels the drift. -/
+theorem half_odd {k c z span : ℝ} (path : k*c+z ≤ span+z) :
+    k*c ≤ span := by
+  linarith
+
+/-- At gap c/2 a block meeting the span condition has enough space
+after the two endpoint shifts. -/
+theorem half_fit {r c span : ℝ} (h : (r-1)*c/2 ≤ span) :
+    r*(c/2) ≤ span+c/2 := by
+  linarith
+
+/-- Anchors at -a, 0 and a, with no row restriction. The middle center
+moves to (x,y). If r ≤ c, the triangle inequality puts that center at
+distance at least c-r from each outer anchor. -/
+theorem triple_bound {a c r x y : ℝ}
+    (mid : x^2+y^2 ≤ r^2)
+    (left : (c-r)^2 ≤ (x+a)^2+y^2)
+    (right : (c-r)^2 ≤ (x-a)^2+y^2) :
+    c^2-a^2 ≤ 2*c*r := by
+  nlinarith
+
+/-- A necessary affine inequality for two freely moving centers at
+anchors 0 and d. A failed chain of such inequalities can rule out a
+movement budget without choosing any rows or assuming a drawing order. -/
+theorem free_pair {d c R u v p q t A : ℝ} (ht : 0 < t)
+    (first : u^2+p^2 ≤ R^2) (second : v^2+q^2 ≤ R^2)
+    (clear : c^2 ≤ (d+v-u)^2+(q-p)^2) :
+    t*c^2 ≤ t*d^2+(t+1)^2*R^2+A^2-2*t*(d+A)*u+2*(t*d-A)*v := by
+  have a := mul_le_mul_of_nonneg_left first (show 0 ≤ t*(t+1) by positivity)
+  have b := mul_le_mul_of_nonneg_left second (show 0 ≤ t+1 by positivity)
+  have e := mul_le_mul_of_nonneg_left clear ht.le
+  linarith only [a, b, e, sq_nonneg (t*p+q), sq_nonneg (t*u+v-A)]
+
 end DotRow.Rails

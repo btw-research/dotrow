@@ -58,6 +58,19 @@ test("coincident marks force a gap on the same row", () => {
   close(five.movement, Math.sqrt(19) / 2);
 });
 
+test("array-like and iterable anchors preserve order and distinguish empty from invalid", () => {
+  for (const x of [{ length: 0 }, new Float64Array(), new Set()])
+    assert.deepEqual(rails(x), rails([]));
+  const values = [6, 0, 3];
+  for (const x of [
+    { 0: 6, 1: 0, 2: 3, length: 3 }, Float64Array.from(values), new Set(values), values.values(),
+  ]) assert.deepEqual(rails(x), rails(values));
+  for (const x of [9, {}, null, undefined, false, "", () => {}, { length: -1 }, { length: "0" }, { length: 0.5 }])
+    assert.throws(() => rails(x), TypeError);
+  for (const x of [{ length: 1 }, new Set(["1"]), new Float32Array([NaN])])
+    assert.throws(() => rails(x), RangeError);
+});
+
 test("invalid inputs fail and lost precision prevents placement", () => {
   for (const diameter of [NaN, -1, Infinity, 1e101]) {
     assert.throws(() => rails([0], { diameter }), RangeError);

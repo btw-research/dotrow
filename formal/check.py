@@ -17,8 +17,8 @@ declared = re.findall(
 )
 if expected != ["DotRow.Rails." + name for name in declared]:
     raise ValueError("The theorem list in Audit.lean differs from Rails.lean")
-if len(expected) != len(set(expected)) or len(expected) != 17:
-    raise ValueError("Expected 17 distinct declarations")
+if len(expected) != len(set(expected)) or len(expected) != 22:
+    raise ValueError("Expected 22 distinct declarations")
 subprocess.run(["lake", "build"], cwd=HERE, check=True)
 logs = subprocess.check_output(
     ["lake", "env", "lean", "Audit.lean"], cwd=HERE, text=True

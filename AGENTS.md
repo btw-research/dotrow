@@ -1,13 +1,39 @@
 # Working with Dotrow
 
-Use [`rails`](src/rails.mjs) to separate equal dots on two symmetric rows
-while minimizing the largest movement from a date. Pass local pixel
-coordinates. The offsets follow input order, including ties.
+Two events on the same date can look like one. If a chart may move
+their dots, decide how far it can move them and how wide the axis can be.
+Use [`rails`](src/rails.mjs) to place equal dots on two symmetric rows
+while minimizing the largest movement. The offsets follow input order,
+including ties.
 See the [types](src/rails.d.mts) and [three-dot example](README.md#try-your-own-dates).
 
 [Choose a movement budget](APPLICATIONS.md#check-the-movement-budget) and use the
 [release dates](examples/releases.json) for a real input.
-Node resolves the package and type declarations through [package.json](package.json) at the root.
+To [size the axis](APPLICATIONS.md#choose-an-axis-width) before drawing,
+use [width.py](src/width.py). For a comparison with variable heights,
+[free.py](experiments/free.py) verifies one saved 93-dot drawing.
+
+## Use the module elsewhere
+
+Use Node.js 22. From another JavaScript project, run
+`npm install --offline --ignore-scripts --no-audit --no-fund /absolute/path/to/dotrow`
+with your local checkout path. In an ES module, import
+`{ rails }` from `"dotrow"` and use the same options as in the
+[README](README.md#try-your-own-dates). The [package](package.json)
+includes types for TypeScript consumers. The standalone alternative
+is to import [rails.mjs](src/rails.mjs) directly.
+
+Supply an array-like object or a finite iterable of local pixel coordinates.
+Numbers must be finite with magnitude at most `1e100`. Keep the diameter
+nonnegative and within the same limit. The default diameter is 7.
+A generator is consumed once. Save the anchors in an array if you need
+them again. Passing a set removes duplicate dates before the call.
+
+For anchor `a[i]`, the center is `(a[i] + dx[i], dy[i])`. Check
+`Math.hypot(dx[i], dy[i])` against the budget and check the distance
+between every pair of centers against the diameter, allowing your stated
+tolerance. Repeat after any scaling or rounding for display. The
+[chart](docs/chart.js) performs these checks in its own coordinates.
 
 ## Check the layout and demo
 
@@ -19,12 +45,16 @@ and leave the demo unchanged.
 node --test tests/layout.test.mjs
 node --test tests/chart.test.mjs
 python3 -BS tests/exact.py
+python3 -BS tests/test_width.py
+python3 -BS experiments/free.py
 python3 -BS docs/render.py --check
 ```
 
-Expect seven passing layout tests, one passing chart test,
+Expect eight passing layout tests, two passing chart tests,
 2,008 exact comparisons and 1,864 JavaScript
-comparisons with movement error at most `1e-7`. The last command checks
+comparisons with movement error at most `1e-7`. The four width tests include
+1,512 small comparisons. The free-height check verifies 4,278 distances.
+The last command checks
 that [the demo](docs/index.html) matches its inputs. After changing the
 library, chart, template or dates, rebuild it with `python3 -BS docs/render.py`.
 
@@ -38,6 +68,17 @@ For the original dates the [exact example](docs/method.md) gives a squared
 movement of `13/4`. Use sorted integers with [two_rows.py](src/two_rows.py)
 or sorted integers and fractions with [envelope.py](src/envelope.py).
 
+Use `PYTHONPATH=src` for Python imports from the root. To [replay the
+width table](evidence/README.md#minimum-axis-widths), run
+`python3 -BS experiments/widths.py`. Use sorted integer or Fraction
+dates, a nonnegative rational diameter and budget and a nonnegative integer
+width limit. `minimum_width` searches from zero through that limit.
+`half_diameter` returns the exact required span and the indices of a
+limiting block for the special budget of half a diameter. Three dates
+at the same position cannot fit that budget for any positive diameter.
+The width is the span between the first and last dates. Reserve margins
+for displaced centers and dot radii.
+
 ## Check the limits
 
 Only draw offsets from a `placed` result. In the [precision test](tests/layout.test.mjs),
@@ -49,7 +90,7 @@ Centers can extend beyond the timeline. The [chart test](tests/chart.test.mjs)
 forces a failed placement. The demo should clear all drawings and recover
 on the next valid input.
 
-[Lean](formal/README.md) checks 17 statements about separation, movement
+[Lean](formal/README.md) checks 22 statements about separation, movement
 and optimality given supporting lines and inequalities. The
 [derivation](docs/method.md) connects them to the solvers.
 [Replay](tests/exact.py) checks finite cases and measures the JavaScript

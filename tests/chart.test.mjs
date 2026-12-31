@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
+import { rails as solve } from "dotrow";
 
 const source = readFileSync(new URL("../docs/chart.js", import.meta.url), "utf8");
 
@@ -27,21 +28,15 @@ function chartWith(statuses) {
     };
   }
   const seriesData = Object.fromEntries(["rust-2015-all", "rust-2015-minor"].map((name) => [name, {
-    positions: [0, 1],
-    domain: [0, 1],
-    labels: ["1.0.0", "1.1.0"],
-    dates: ["1 Jan 2015", "2 Jan 2015"],
+    positions: [0, 1, 2],
+    domain: [0, 2],
+    labels: ["1.0.0", "1.1.0", "1.2.0"],
+    dates: ["1 Jan 2015", "2 Jan 2015", "3 Jan 2015"],
   }]));
-  const placed = (anchors) => ({
-    dx: new Float64Array(anchors.length),
-    dy: new Float64Array(anchors.length),
-    movement: 0,
-    height: 0,
-    status: "placed",
-  });
-  const rails = (anchors) => {
+  const rails = (anchors, options) => {
     const status = statuses.shift() || "placed";
-    return status === "placed" ? placed(anchors) : { status };
+    const result = solve(anchors, options);
+    return typeof status === "string" ? { ...result, status } : { ...result, ...status };
   };
   vm.runInNewContext(source, {
     document: { getElementById: (id) => elements[id] },
@@ -60,11 +55,13 @@ function assertCleared(elements) {
   }
   assert.equal(elements.verdict.textContent, "Check the scale.");
   assert.match(elements.story.textContent, /clearance check/);
-  assert.equal(elements.amount.textContent, "—");
-  assert.equal(elements.newPairs.textContent, "—");
+  assert.equal(elements.focus.textContent, "Layout unresolved");
+  for (const id of ["amount", "height", "lower", "originalPairs", "newPairs"])
+    assert.equal(elements[id].textContent, "—");
 }
 
 function assertRendered(elements) {
+  assert.equal(elements.newPairs.textContent, "0 overlapping pairs");
   for (const id of ["original", "overview", "loupe"]) {
     assert.match(elements[id].innerHTML, /<circle /);
     assert.ok(Number.parseFloat(elements[id].style.height) > 0);
@@ -95,5 +92,30 @@ test("unresolved initial and later layouts clear drawings, then recover", () => 
     assert.equal(elements.width.value, width);
     assert.equal(elements.size.value, size);
     assert.equal(elements[id].attributes["aria-pressed"], "true");
+  }
+});
+
+test("bad placed results clear the chart and a later good layout recovers", () => {
+  // The three dates lie at 0, 480 and 960. Opposite rows just touch at equal x.
+  const rows = { height: 4, dy: [4, -4, 4], gap: 0 };
+  for (const bad of [
+    { dx: null }, { dx: [0, 0] }, { dy: [0, 0, 0, 0] },
+    { dx: [0, NaN, 0] }, { dy: [0, 0, Infinity] }, { movement: NaN },
+    { height: Infinity }, { resolution: 1 }, { violation: NaN },
+    { movement: 1 }, { dx: [1, 0, 0] },
+    { ...rows, dy: [4, 4, -4], movement: 4 },
+    { dx: [480, -480, 0], movement: 480, horizontal: 480 },
+    { dx: [0, -480, 0], movement: 480, horizontal: 480 },
+    // Both adjacent pairs clear, yet the first and third centers are only 7 apart.
+    { ...rows, dx: [0, -476, -953], movement: Math.hypot(953, 4), horizontal: 953 },
+    // The rows collapse onto one baseline when projected onto the overview.
+    { ...rows, dx: [0, -480, 1e20], movement: 1e20, horizontal: 1e20 },
+  ]) {
+    const elements = chartWith(["placed", bad, { ...rows, movement: 4 }]);
+    assertRendered(elements);
+    elements.width.events.input();
+    assertCleared(elements);
+    elements.size.events.input();
+    assertRendered(elements);
   }
 });
